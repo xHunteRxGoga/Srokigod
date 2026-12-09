@@ -1,981 +1,136 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Сроки годности">
-<meta name="description" content="Удобный учёт товаров и контроль сроков годности со сканером штрихкодов">
+<meta name="description" content="Учёт товаров и контроль сроков годности со сканером штрихкодов">
 <title>Сроки годности</title>
-
 <link id="appIcon" rel="icon" type="image/svg+xml">
 <link id="appleIcon" rel="apple-touch-icon">
 <link id="manifestLink" rel="manifest">
-
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
-
 <style>
-:root {
-  color-scheme: dark;
-  --bg:#0b1120;
-  --surface:#111c2e;
-  --surface2:#19263a;
-  --surface3:#223249;
-  --text:#f1f5f9;
-  --muted:#91a1b6;
-  --primary:#5585ff;
-  --primary2:#3567e8;
-  --danger:#ff626b;
-  --danger-bg:#381c29;
-  --warn:#ffc65c;
-  --warn-bg:#392e1b;
-  --ok:#48d69a;
-  --ok-bg:#15372e;
-  --border:#283950;
-  --radius:17px;
-  --shadow:0 8px 28px rgba(0,0,0,.18);
-}
-
-* {
-  box-sizing:border-box;
-  -webkit-tap-highlight-color:transparent;
-}
-
-html {
-  min-height:100%;
-  scroll-behavior:smooth;
-}
-
-body {
-  margin:0;
-  min-height:100vh;
-  min-height:100dvh;
-  padding:0 14px calc(30px + env(safe-area-inset-bottom));
-  background:var(--bg);
-  color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-}
-
-button,input,select {
-  font:inherit;
-}
-
-input,select {
-  width:100%;
-  height:50px;
-  padding:0 14px;
-  color:var(--text);
-  background:var(--surface2);
-  border:1px solid var(--border);
-  border-radius:12px;
-  outline:none;
-  font-size:16px !important;
-  min-width:0;
-}
-
-input:focus,select:focus {
-  border-color:var(--primary);
-  box-shadow:0 0 0 3px rgba(85,133,255,.15);
-}
-
-input[type="date"] {
-  color-scheme:dark;
-}
-
-button {
-  min-height:48px;
-  border:0;
-  border-radius:12px;
-  padding:0 15px;
-  font-weight:650;
-  font-size:14px;
-  cursor:pointer;
-  transition:transform .12s,opacity .12s,background .12s;
-}
-
-button:active {
-  transform:scale(.97);
-}
-
-button:disabled {
-  opacity:.45;
-  cursor:not-allowed;
-}
-
-.app {
-  max-width:600px;
-  margin:0 auto;
-  padding-top:calc(18px + env(safe-area-inset-top));
-}
-
-.header {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  margin-bottom:22px;
-}
-
-.header h1 {
-  margin:0;
-  font-size:25px;
-  font-weight:850;
-  letter-spacing:-.7px;
-}
-
-.header-subtitle {
-  margin-top:5px;
-  color:var(--muted);
-  font-size:12px;
-}
-
-.total-badge {
-  flex-shrink:0;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  min-width:70px;
-  min-height:62px;
-  padding:7px 12px;
-  border:1px solid #344d72;
-  background:#1b2b47;
-  border-radius:15px;
-}
-
-.total-badge strong {
-  font-size:22px;
-  line-height:1.2;
-}
-
-.total-badge span {
-  color:#aabbd4;
-  font-size:10px;
-  margin-top:3px;
-}
-
-.panel {
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:17px;
-  margin-bottom:15px;
-  box-shadow:var(--shadow);
-}
-
-.panel-title {
-  margin:0 0 16px;
-  font-size:16px;
-  font-weight:800;
-}
-
-.field {
-  margin-bottom:13px;
-  min-width:0;
-}
-
-.field label {
-  display:block;
-  margin-bottom:7px;
-  color:#b5c3d6;
-  font-size:13px;
-  font-weight:650;
-}
-
-.field.error input,
-.field.error select {
-  border-color:var(--danger);
-  box-shadow:0 0 0 2px rgba(255,98,107,.13);
-}
-
-.name-row {
-  display:flex;
-  align-items:stretch;
-  gap:8px;
-}
-
-.name-row input {
-  flex:1;
-}
-
-.scan-button {
-  min-width:94px;
-  background:#243c65;
-  color:#c7dcff;
-  border:1px solid #385986;
-}
-
-.scan-button:active {
-  background:#31538b;
-}
-
-.grid-two {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-}
-
-.mode-switch {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:6px;
-  padding:5px;
-  margin-bottom:16px;
-  border-radius:13px;
-  background:#0b1423;
-}
-
-.mode-button {
-  background:transparent;
-  color:var(--muted);
-  min-height:44px;
-  padding:7px;
-  font-size:12px;
-}
-
-.mode-button.active {
-  color:white;
-  background:#29446e;
-  box-shadow:0 2px 8px rgba(0,0,0,.2);
-}
-
-.preview {
-  background:#142b36;
-  color:#7ee5bd;
-  border:1px solid #235344;
-  border-radius:12px;
-  padding:12px;
-  margin-bottom:13px;
-  font-size:13px;
-  font-weight:700;
-  line-height:1.5;
-}
-
-.hint {
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.5;
-  margin-top:7px;
-}
-
-.hint.error-text {
-  color:#ff9097;
-}
-
-.primary-button {
-  width:100%;
-  color:white;
-  background:linear-gradient(135deg,#5689ff,#3564db);
-  box-shadow:0 5px 15px rgba(53,103,232,.23);
-}
-
-.primary-button:active {
-  background:#315ac0;
-}
-
-.search-wrap {
-  position:relative;
-  margin-bottom:12px;
-}
-
-.search-wrap input {
-  padding-left:42px;
-  background:var(--surface);
-}
-
-.search-icon {
-  position:absolute;
-  left:14px;
-  top:15px;
-  color:var(--muted);
-  pointer-events:none;
-}
-
-.filters {
-  display:flex;
-  gap:7px;
-  overflow-x:auto;
-  padding-bottom:5px;
-  margin-bottom:15px;
-  scrollbar-width:none;
-}
-
-.filters::-webkit-scrollbar {
-  display:none;
-}
-
-.filter-button {
-  flex-shrink:0;
-  min-height:40px;
-  padding:0 14px;
-  background:var(--surface2);
-  border:1px solid var(--border);
-  color:#aabbd0;
-  font-size:12px;
-}
-
-.filter-button.active {
-  background:#294675;
-  border-color:#4778c5;
-  color:white;
-}
-
-.list-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin:7px 0 12px;
-}
-
-.list-header h2 {
-  margin:0;
-  font-size:17px;
-}
-
-.list-count {
-  color:var(--muted);
-  font-size:12px;
-}
-
-.product {
-  position:relative;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-  padding:14px;
-  margin-bottom:11px;
-  border-radius:14px;
-  border:1px solid var(--border);
-  border-left:6px solid var(--ok);
-  background:var(--ok-bg);
-  box-shadow:0 3px 12px rgba(0,0,0,.12);
-}
-
-.product.danger {
-  border-left-color:var(--danger);
-  background:var(--danger-bg);
-}
-
-.product.warn {
-  border-left-color:var(--warn);
-  background:var(--warn-bg);
-}
-
-.product.ok {
-  border-left-color:var(--ok);
-  background:var(--ok-bg);
-}
-
-.product-main {
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  gap:8px;
-}
-
-.product-info {
-  flex:1;
-  min-width:0;
-}
-
-.product-name {
-  font-size:16px;
-  font-weight:800;
-  line-height:1.4;
-  overflow-wrap:anywhere;
-  margin-bottom:5px;
-}
-
-.product-meta {
-  color:#c1cedd;
-  font-size:12px;
-  line-height:1.7;
-  overflow-wrap:anywhere;
-}
-
-.barcode {
-  color:#a8b8cb;
-  font-size:11px;
-  letter-spacing:.3px;
-}
-
-.timer {
-  display:inline-flex;
-  align-items:center;
-  width:fit-content;
-  max-width:100%;
-  min-height:30px;
-  padding:5px 10px;
-  border-radius:8px;
-  font-size:12px;
-  font-weight:850;
-  line-height:1.4;
-  overflow-wrap:anywhere;
-}
-
-.danger .timer {
-  color:#ffb1b5;
-  background:#672c38;
-}
-
-.warn .timer {
-  color:#ffdc95;
-  background:#61471f;
-}
-
-.ok .timer {
-  color:#91f0c4;
-  background:#1d5844;
-}
-
-.delete-button {
-  flex-shrink:0;
-  min-width:38px;
-  width:38px;
-  min-height:38px;
-  height:38px;
-  padding:0;
-  color:#ffb0b4;
-  background:rgba(0,0,0,.17);
-  font-size:17px;
-}
-
-.product-actions {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding-top:9px;
-  border-top:1px solid rgba(255,255,255,.09);
-}
-
-.quantity-control {
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-
-.qty-button {
-  min-width:38px;
-  width:38px;
-  height:38px;
-  min-height:38px;
-  padding:0;
-  background:rgba(255,255,255,.1);
-  color:white;
-  font-size:20px;
-}
-
-.qty-value {
-  min-width:26px;
-  text-align:center;
-  font-weight:850;
-  font-size:15px;
-}
-
-.qty-label {
-  color:#b9c8d8;
-  font-size:11px;
-}
-
-.empty {
-  text-align:center;
-  padding:32px 16px;
-  color:var(--muted);
-  background:var(--surface);
-  border:1px dashed var(--border);
-  border-radius:15px;
-}
-
-.empty-icon {
-  display:block;
-  font-size:33px;
-  margin-bottom:9px;
-}
-
-.tools {
-  margin-top:22px;
-  padding:16px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-}
-
-.tools-title {
-  margin:0 0 12px;
-  font-size:14px;
-  font-weight:800;
-}
-
-.tools-grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:9px;
-}
-
-.tool-button {
-  background:#26364b;
-  color:#d5e0ed;
-  border:1px solid #3a4b61;
-  font-size:12px;
-}
-
-#fileInput {
-  display:none;
-}
-
-.toast-container {
-  position:fixed;
-  z-index:10000;
-  bottom:calc(20px + env(safe-area-inset-bottom));
-  left:50%;
-  transform:translateX(-50%);
-  width:calc(100% - 32px);
-  max-width:440px;
-  pointer-events:none;
-}
-
-.toast {
-  padding:13px 16px;
-  margin-top:8px;
-  background:#26364c;
-  color:white;
-  border:1px solid #465d79;
-  border-radius:12px;
-  box-shadow:0 8px 30px rgba(0,0,0,.4);
-  font-size:13px;
-  line-height:1.45;
-  animation:toastIn .2s ease-out;
-}
-
-.toast.error {
-  background:#552832;
-  border-color:#91444e;
-}
-
-.toast.success {
-  background:#174535;
-  border-color:#34775b;
-}
-
-@keyframes toastIn {
-  from {opacity:0;transform:translateY(10px)}
-  to {opacity:1;transform:translateY(0)}
-}
-
-.scanner-overlay {
-  position:fixed;
-  z-index:9000;
-  inset:0;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:16px;
-  background:rgba(0,0,0,.94);
-}
-
-.scanner-overlay.open {
-  display:flex;
-}
-
-.scanner-box {
-  width:100%;
-  max-width:480px;
-  text-align:center;
-}
-
-.scanner-title {
-  font-size:19px;
-  font-weight:850;
-  margin-bottom:7px;
-}
-
-.scanner-description {
-  color:#aabbd0;
-  font-size:13px;
-  margin-bottom:20px;
-}
-
-#reader {
-  width:100%;
-  overflow:hidden;
-  border-radius:16px;
-  border:2px solid #527ac1;
-  background:#111827;
-}
-
-#reader video {
-  border-radius:12px;
-  object-fit:cover;
-}
-
-#reader__dashboard_section_csr button,
-#reader__dashboard_section_swaplink {
-  display:none !important;
-}
-
-.scanner-frame {
-  position:relative;
-  width:100%;
-  max-width:300px;
-  height:90px;
-  margin:15px auto;
-  border:2px solid rgba(255,255,255,.8);
-  border-radius:12px;
-  pointer-events:none;
-}
-
-.scanner-frame::after {
-  content:"";
-  position:absolute;
-  left:0;
-  right:0;
-  top:50%;
-  height:2px;
-  background:#ff4757;
-  box-shadow:0 0 10px #ff4757;
-}
-
-.close-camera {
-  width:100%;
-  margin-top:20px;
-  background:#d83d4b;
-  color:white;
-}
-
-.scanner-error {
-  color:#ff9da3;
-  font-size:13px;
-  margin-top:12px;
-  line-height:1.5;
-}
-
-.footer {
-  text-align:center;
-  color:#61738a;
-  font-size:11px;
-  margin-top:22px;
-}
-
-@media(max-width:370px) {
-  body {padding-left:10px;padding-right:10px}
-  .panel {padding:13px}
-  .header h1 {font-size:22px}
-  .scan-button {min-width:80px;padding:0 8px}
-  .grid-two {gap:7px}
-}
+:root{color-scheme:dark;--bg:#0b1120;--panel:#111c2e;--panel2:#19263a;--line:#283950;--text:#f1f5f9;--muted:#91a1b6;--blue:#5585ff;--red:#ff626b;--yellow:#ffc65c;--green:#48d69a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;min-height:100dvh;padding:18px 14px calc(28px + env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.app{width:100%;max-width:600px;margin:0 auto}
+button,input,select{font:inherit}
+input,select{width:100%;height:49px;padding:0 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);font-size:16px;min-width:0}
+input:focus,select:focus{outline:2px solid #5585ff66;border-color:var(--blue)}
+input[type=date]{color-scheme:dark}
+button{border:0;border-radius:12px;min-height:46px;padding:0 14px;font-weight:650;color:var(--text);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 20px}
+h1{font-size:25px;line-height:1.15;margin:0 0 5px}
+.subtitle,.muted,.hint{color:var(--muted);font-size:13px}
+.total{background:#1b2b45;border:1px solid var(--line);border-radius:14px;padding:10px 13px;text-align:center;min-width:92px}
+.total strong{display:block;font-size:21px}.total span{font-size:11px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:18px;box-shadow:0 8px 28px #0002}
+h2{font-size:17px;margin:0 0 14px}
+.field{margin:0 0 13px}.field label{display:block;font-size:13px;color:#c5d0df;margin:0 0 7px}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}
+.scan{background:#263b60;color:#dce8ff;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.primary{width:100%;background:var(--blue);color:white;margin-top:3px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:4px 0 15px}
+.mode button,.filter button{background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.mode button.active,.filter button.active{background:#253d68;border-color:#527bd4;color:#fff}
+.preview{background:#172a27;border:1px solid #28584a;color:#a6f0cf;padding:11px;border-radius:11px;font-size:13px;margin:2px 0 13px}
+.search{margin:18px 0 10px}
+.filter{display:flex;gap:7px;overflow-x:auto;padding-bottom:5px}
+.filter button{white-space:nowrap;min-height:39px;font-size:12px;padding:0 12px}
+.list-head{display:flex;justify-content:space-between;align-items:center;margin:17px 0 10px}
+.list-head h2{margin:0}.count{color:var(--muted);font-size:12px}
+.product{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:13px;margin:9px 0;position:relative;overflow:hidden}
+.product:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--green)}
+.product.danger:before{background:var(--red)}.product.warn:before{background:var(--yellow)}
+.product-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.product-name{font-weight:700;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.product-date{font-size:12px;color:var(--muted);margin-top:5px}
+.status{font-size:11px;font-weight:700;border-radius:20px;padding:6px 8px;white-space:nowrap;background:#15372e;color:#8ce8bf}
+.danger .status{background:#381c29;color:#ff9da3}.warn .status{background:#392e1b;color:#ffdb91}
+.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.qty{display:flex;align-items:center;gap:9px;font-size:13px;color:#dbe5f1}
+.qty button{width:34px;height:34px;min-height:34px;padding:0;background:#26364d;font-size:19px}
+.actions{display:flex;gap:7px}.delete{background:#42232c;color:#ffadb3;min-height:34px;font-size:12px;padding:0 10px}
+.empty{padding:27px 12px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13px}
+.tools{margin-top:20px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:15px}
+.tools h3{font-size:14px;margin:0 0 10px}.tools-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tools button{background:var(--panel2);border:1px solid var(--line);font-size:12px}
+#fileInput{display:none}.hint{margin-top:8px;line-height:1.45}
+.footer{text-align:center;color:#61738a;font-size:11px;margin:18px 0}
+.toastbox{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;width:min(92%,440px);display:grid;gap:7px;pointer-events:none}
+.toast{background:#24344b;border:1px solid #425875;border-radius:12px;padding:12px 14px;box-shadow:0 8px 25px #0006;font-size:13px}
+.toast.error{background:#48252d;border-color:#81414c}.toast.success{background:#173d32;border-color:#34775e}
+.overlay{display:none;position:fixed;inset:0;z-index:30;background:#050914ed;padding:18px;align-items:center;justify-content:center}
+.overlay.open{display:flex}.scannerbox{width:min(100%,480px);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px}
+.scannerbox h2{margin:0 0 6px}.scannerbox p{font-size:13px;color:var(--muted);margin:0 0 12px}
+#reader{width:100%;overflow:hidden;border-radius:12px;background:#000;min-height:220px}
+#reader video{object-fit:cover}
+.scanerror{font-size:12px;color:#ff9da3;min-height:18px;margin:8px 0}
+.close{width:100%;background:#29384d}
+@media(max-width:370px){body{padding-left:10px;padding-right:10px}.panel{padding:13px}h1{font-size:22px}.grid{gap:7px}}
 </style>
 </head>
-
 <body>
-<div class="app">
-
-<header class="header">
-  <div>
-    <h1>Сроки годности</h1>
-    <div class="header-subtitle">Умный контроль товаров и остатков</div>
-  </div>
-  <div class="total-badge">
-    <strong id="totalCount">0</strong>
-    <span>единиц товаров</span>
-  </div>
-</header>
-
+<main class="app">
+<header class="header"><div><h1>Сроки годности</h1><div class="subtitle">Умный контроль товаров и остатков</div></div><div class="total"><strong id="totalCount">0</strong><span>единиц товаров</span></div></header>
 <section class="panel">
-  <h2 class="panel-title">＋ Добавить товар</h2>
-
-  <div class="field" id="nameField">
-    <label for="productName">Название товара *</label>
-    <div class="name-row">
-      <input id="productName" type="text" maxlength="150" placeholder="Например: Молоко 3.2%" autocomplete="off">
-      <button class="scan-button" id="scanButton" type="button">📷 Скан</button>
-    </div>
-    <div class="hint" id="barcodeHint">Отсканируйте штрихкод или введите название вручную.</div>
-  </div>
-
-  <div class="mode-switch">
-    <button class="mode-button active" id="modeExpiry" type="button">Дата «Годен до»</button>
-    <button class="mode-button" id="modeManufacture" type="button">От даты изготовл.</button>
-  </div>
-
-  <div id="expiryMode">
-    <div class="grid-two">
-      <div class="field" id="expiryDateField">
-        <label for="expiryDate">Годен до *</label>
-        <input id="expiryDate" type="date">
-      </div>
-      <div class="field">
-        <label for="expiryQty">Количество</label>
-        <input id="expiryQty" type="number" min="1" max="999999" step="1" value="1" inputmode="numeric">
-      </div>
-    </div>
-  </div>
-
-  <div id="manufactureMode" hidden>
-    <div class="field" id="manufactureDateField">
-      <label for="manufactureDate">Дата изготовления *</label>
-      <input id="manufactureDate" type="date">
-    </div>
-
-    <div class="grid-two">
-      <div class="field" id="termField">
-        <label for="termValue">Срок годности *</label>
-        <input id="termValue" type="number" min="1" max="36500" value="30" inputmode="numeric">
-      </div>
-      <div class="field">
-        <label for="termUnit">Единица измерения</label>
-        <select id="termUnit">
-          <option value="days">Дней</option>
-          <option value="months">Месяцев</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="field">
-      <label for="manufactureQty">Количество</label>
-      <input id="manufactureQty" type="number" min="1" max="999999" value="1" inputmode="numeric">
-    </div>
-
-    <div class="preview" id="datePreview">
-      Итоговый срок годности: укажите дату изготовления
-    </div>
-  </div>
-
-  <button class="primary-button" id="addButton" type="button">＋ Добавить товар</button>
+<h2>＋ Добавить товар</h2>
+<div class="field"><label for="productName">Название товара *</label><div class="row"><input id="productName" maxlength="150" placeholder="Например: Молоко 3.2%" autocomplete="off"><button class="scan" id="scanButton" type="button">📷 Скан</button></div><div class="hint" id="barcodeHint">Отсканируйте штрихкод или введите название вручную.</div></div>
+<div class="field"><label for="barcodeInput">Штрихкод (необязательно)</label><input id="barcodeInput" inputmode="numeric" placeholder="Штрихкод товара"></div>
+<div class="mode"><button class="active" id="modeExpiry" type="button">Дата «Годен до»</button><button id="modeManufacture" type="button">От даты изготовления</button></div>
+<div id="expiryMode"><div class="grid"><div class="field"><label for="expiryDate">Годен до *</label><input id="expiryDate" type="date"></div><div class="field"><label for="expiryQty">Количество</label><input id="expiryQty" type="number" min="1" max="999999" step="1" value="1" inputmode="numeric"></div></div></div>
+<div id="manufactureMode" hidden><div class="field"><label for="manufactureDate">Дата изготовления *</label><input id="manufactureDate" type="date"></div><div class="grid"><div class="field"><label for="termValue">Срок годности</label><input id="termValue" type="number" min="1" max="36500" value="30" inputmode="numeric"></div><div class="field"><label for="termUnit">Единица</label><select id="termUnit"><option value="days">Дней</option><option value="months">Месяцев</option></select></div></div><div class="field"><label for="manufactureQty">Количество</label><input id="manufactureQty" type="number" min="1" max="999999" value="1" inputmode="numeric"></div><div class="preview" id="datePreview">Итоговый срок годности: укажите дату изготовления</div></div>
+<button class="primary" id="addButton" type="button">＋ Добавить товар</button>
 </section>
-
-<section>
-  <div class="search-wrap">
-    <span class="search-icon">⌕</span>
-    <input id="searchInput" type="search" placeholder="Поиск по названию или штрихкоду..." autocomplete="off">
-  </div>
-
-  <div class="filters">
-    <button class="filter-button active" data-filter="all" type="button">Все</button>
-    <button class="filter-button" data-filter="soon" type="button">⏳ Скоро истекают</button>
-    <button class="filter-button" data-filter="expired" type="button">⚠ Просроченные</button>
-  </div>
-
-  <div class="list-header">
-    <h2>Мои товары</h2>
-    <span class="list-count" id="visibleCount">0 позиций</span>
-  </div>
-
-  <div id="productList"></div>
-</section>
-
-<section class="tools">
-  <h3 class="tools-title">Резервное копирование</h3>
-  <div class="tools-grid">
-    <button class="tool-button" id="exportButton" type="button">📥 Экспорт в JSON</button>
-    <button class="tool-button" id="importButton" type="button">📤 Импорт из JSON</button>
-  </div>
-  <input id="fileInput" type="file" accept=".json,application/json">
-  <div class="hint">Рекомендуется регулярно сохранять резервную копию товаров и базы штрихкодов.</div>
-</section>
-
+<div class="search"><input id="searchInput" type="search" placeholder="Поиск по названию или штрихкоду..." autocomplete="off"></div>
+<div class="filter"><button class="active" data-filter="all" type="button">Все</button><button data-filter="soon" type="button">⏳ Скоро истекают</button><button data-filter="expired" type="button">⚠ Просроченные</button></div>
+<div class="list-head"><h2>Мои товары</h2><span class="count" id="visibleCount">0 позиций</span></div>
+<div id="productList"></div>
+<section class="tools"><h3>Резервное копирование</h3><div class="tools-row"><button id="exportButton" type="button">📥 Экспорт JSON</button><button id="importButton" type="button">📤 Импорт JSON</button></div><input id="fileInput" type="file" accept=".json,application/json"><div class="hint">Данные хранятся в браузере на этом устройстве. Сохраняйте резервную копию.</div></section>
 <div class="footer">Сроки годности · Данные хранятся на вашем устройстве</div>
-
-</div>
-
-<div class="toast-container" id="toastContainer" aria-live="polite"></div>
-
-<div class="scanner-overlay" id="scannerOverlay">
-  <div class="scanner-box">
-    <div class="scanner-title">Сканирование штрихкода</div>
-    <div class="scanner-description">Наведите камеру на штрихкод товара</div>
-    <div id="reader"></div>
-    <div class="scanner-frame"></div>
-    <div class="scanner-error" id="scannerError"></div>
-    <button class="close-camera" id="closeScanner" type="button">✕ Закрыть камеру</button>
-  </div>
-</div>
-
+</main>
+<div class="toastbox" id="toastContainer" aria-live="polite"></div>
+<div class="overlay" id="scannerOverlay"><div class="scannerbox"><h2>Сканирование штрихкода</h2><p>Наведите камеру на штрихкод товара</p><div id="reader"></div><div class="scanerror" id="scannerError"></div><button class="close" id="closeScanner" type="button">✕ Закрыть камеру</button></div></div>
 <script>
 "use strict";
-
-const STORAGE_KEY = "expiry_items_v1";
-const NEW_STORAGE_KEY = "expiry_items_v2";
-const BARCODE_KEY = "expiry_barcodes_v1";
-
-let items = [];
-let barcodeCache = {};
-let currentMode = "expiry";
-let currentFilter = "all";
-let currentBarcode = "";
-let scanner = null;
-let scannerRunning = false;
-let scannerStarting = false;
-let scannerClosing = false;
-
-const $ = id => document.getElementById(id);
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-}
-
-function safeJSON(value, fallback) {
-  try {
-    const result = JSON.parse(value);
-    return result;
-  } catch {
-    return fallback;
-  }
-}
-
-function validDateString(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return false;
-  }
-  const [y,m,d] = value.split("-").map(Number);
-  const date = new Date(y,m-1,d);
-  return date.getFullYear() === y &&
-    date.getMonth() === m-1 &&
-    date.getDate() === d;
-}
-
-function localDateString(date = new Date()) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth()+1).padStart(2,"0");
-  const d = String(date.getDate()).padStart(2,"0");
-  return `${y}-${m}-${d}`;
-}
-
-function parseLocalDate(value) {
-  if (!validDateString(value)) return null;
-  const [y,m,d] = value.split("-").map(Number);
-  return new Date(y,m-1,d);
-}
-
-function formatDate(value) {
-  if (!validDateString(value)) return "—";
-  const [y,m,d] = value.split("-");
-  return `${d}.${m}.${y}`;
-}
-
-function endOfDay(value) {
-  const date = parseLocalDate(value);
-  if (!date) return NaN;
-  date.setHours(23,59,59,999);
-  return date.getTime();
-}
-
-function addDays(date, days) {
-  const result = new Date(date.getFullYear(),date.getMonth(),date.getDate());
-  result.setDate(result.getDate()+days);
-  return result;
-}
-
-function addMonthsClamped(date, months) {
-  const day = date.getDate();
-  const first = new Date(date.getFullYear(),date.getMonth()+months,1);
-  const lastDay = new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
-  first.setDate(Math.min(day,lastDay));
-  return first;
-}
-
-function calculateManufactureDate() {
-  const date = parseLocalDate($("manufactureDate").value);
-  const term = Number($("termValue").value);
-  const unit = $("termUnit").value;
-
-  if (!date || !Number.isInteger(term) || term < 1 || term > 36500) {
-    return null;
-  }
-
-  return unit === "months"
-    ? addMonthsClamped(date,term)
-    : addDays(date,term);
-}
-
-function updatePreview() {
-  const result = calculateManufactureDate();
-  const preview = $("datePreview");
-
-  if (!result) {
-    preview.textContent = "Итоговый срок годности: проверьте дату и срок";
-    return;
-  }
-
-  preview.textContent = "Итоговый срок годности: до " + formatDate(localDateString(result));
-}
-
-function showToast(message,type="normal") {
-  const container = $("toastContainer");
-  const element = document.createElement("div");
-  element.className = "toast " + (type === "error" ? "error" : type === "success" ? "success" : "");
-  element.textContent = String(message);
-  container.appendChild(element);
-
-  setTimeout(() => element.remove(),3500);
-}
-
-function loadData() {
-  try {
-    const current = localStorage.getItem(NEW_STORAGE_KEY);
-    const legacy = localStorage.getItem(STORAGE_KEY);
-
-    let source = current !== null ? safeJSON(current,null) : null;
-
-    if (!Array.isArray(source)) {
-      source = safeJSON(legacy || "[]",[]);
-    }
-
-    if (!Array.isArray(source)) source = [];
-
-    items = source.filter(item =>
-      item &&
-      typeof item === "object" &&
-      typeof item.name === "string" &&
-      item.name.trim() &&
-      validDateString(item.expDate) &&
-      Number.isInteger(Number(item.qty)) &&
-      Number(item.qty) > 0
-    ).map(item => ({
-      id:String(item.id || makeId()),
-      name:item.name.trim().slice(0,150),
-      expDate:item.expDate,
-      qty:Math.min(999999,Number(item.qty)),
-      barcode:typeof item.barcode === "string" ? item.barcode.slice(0,50) : ""
-    }));
-
-    const cache = safeJSON(localStorage.getItem(BARCODE_KEY) || "{}",{});
-    barcodeCache = {};
-
-    if (cache && typeof cache === "object" && !Array.isArray(cache)) {
-      Object.entries(cache).forEach(([code,name]) => {
-        if (/^[0-9A-Za-z-]{4,50}$/.test(code) && typeof name === "string" && name.trim()) {
-          barcodeCache[code] = name.trim().slice(0,150);
-        }
-      });
-    }
-
-    saveData();
-  } catch (error) {
-    items = [];
-    barcodeCache = {};
-    showToast("Не удалось прочитать локальные данные. Проверьте настройки браузера.", "error");
-  }
-}
-
-function makeId() {
-  if (crypto && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-  return Date.now().toString(36)+Math.random().toString(36).slice(2);
-}
-
-function saveData() {
-  try {
-    localStorage.setItem(NEW_STORAGE_KEY,JSON.stringify(items));
-    localSt
-  
+const KEY="expiry_items_v2",OLD_KEY="expiry_items_v1",BAR_KEY="expiry_barcodes_v1";
+let items=[],barcodeCache={},mode="expiry",filter="all",scanner=null,scannerRunning=false,scannerStarting=false,scanHandled=false;
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(msg,type){const n=document.createElement("div");n.className="toast "+(type||"");n.textContent=msg;$("toastContainer").appendChild(n);setTimeout(()=>n.remove(),3500);}
+function id(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function validDate(v){if(typeof v!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;const p=v.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]);return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2];}
+function dateObj(v){if(!validDate(v))return null;const p=v.split("-").map(Number);return new Date(p[0],p[1]-1,p[2]);}
+function dateStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function fmt(v){return validDate(v)?v.split("-").reverse().join("."):"—";}
+function addMonthsClamped(d,n){const first=new Date(d.getFullYear(),d.getMonth()+n,1);const last=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();first.setDate(Math.min(d.getDate(),last));return first;}
+function calculatedDate(){const d=dateObj($("manufactureDate").value),n=Number($("termValue").value);if(!d||!Number.isInteger(n)||n<1||n>36500)return null;return $("termUnit").value==="months"?addMonthsClamped(d,n):(d.setDate(d.getDate()+n),d);}
+function updatePreview(){const d=calculatedDate();$("datePreview").textContent=d?"Итоговый срок годности: до "+fmt(dateStr(d)):"Итоговый срок годности: проверьте дату и срок";}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(BAR_KEY,JSON.stringify(barcodeCache));return true;}catch(e){toast("Не удалось сохранить данные. Возможно, память браузера заполнена.","error");return false;}}
+function load(){try{let raw=localStorage.getItem(KEY);if(raw===null)raw=localStorage.getItem(OLD_KEY)||"[]";const parsed=JSON.parse(raw);items=Array.isArray(parsed)?parsed.filter(x=>x&&typeof x.name==="string"&&x.name.trim()&&validDate(x.expDate)&&Number.isInteger(Number(x.qty))&&Number(x.qty)>0).map(x=>({id:String(x.id||id()),name:x.name.trim().slice(0,150),expDate:x.expDate,qty:Math.min(999999,Number(x.qty)),barcode:typeof x.barcode==="string"?x.barcode.slice(0,50):""})):[];const cache=JSON.parse(localStorage.getItem(BAR_KEY)||"{}");barcodeCache=cache&&typeof cache==="object"&&!Array.isArray(cache)?cache:{};save();}catch(e){items=[];barcodeCache={};toast("Не удалось прочитать сохранённые данные.","error");}}
+function remaining(v){const d=dateObj(v);if(!d)return -99999;const t=new Date();const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());return Math.round((d-today)/86400000);}
+function status(x){const end=dateObj(x.expDate);if(!end)return{kind:"danger",label:"Некорректная дата",days:-99999};const now=new Date(),last=new Date(end.getFullYear(),end.getMonth(),end.getDate(),23,59,59,999);const days=remaining(x.expDate);if(now.getTime()>last.getTime())return{kind:"danger",label:"Просрочен",days};if(days<3)return{kind:"danger",label:days===0?"Истекает сегодня":"Осталось "+days+" дн.",days};if(days<=7)return{kind:"warn",label:"Осталось "+days+" дн.",days};return{kind:"ok",label:"Осталось "+days+" дн.",days};}
+function render(){const q=$("searchInput").value.trim().toLowerCase();const sorted=items.slice().sort((a,b)=>{const x=status(a),y=status(b);return x.days-y.days||a.name.localeCompare(b.name,"ru");});const shown=sorted.filter(x=>{const s=status(x),match=!q||x.name.toLowerCase().includes(q)||(x.barcode||"").toLowerCase().includes(q);return match&&(filter==="all"||(filter==="soon"&&s.days>=0&&s.days<=7&&s.label!=="Просрочен")||(filter==="expired"&&s.label==="Просрочен"));});$("totalCount").textContent=items.reduce((n,x)=>n+x.qty,0);$("visibleCount").textContent=shown.length+" позиций";if(!shown.length){$("productList").innerHTML='<div class="empty">'+(items.length?"Ничего не найдено по этому запросу.":"Пока нет товаров. Добавьте первый товар выше.")+"</div>";return;}$("productList").innerHTML=shown.map(x=>{const s=status(x);return '<article class="product '+s.kind+'"><div class="product-top"><div><div class="product-name">'+esc(x.name)+'</div><div class="product-date">Годен до: '+fmt(x.expDate)+(x.barcode?'<br>Штрихкод: '+esc(x.barcode):"")+'</div></div><span class="status">'+esc(s.label)+'</span></div><div class="product-bottom"><div class="qty"><button type="button" data-action="minus" data-id="'+esc(x.id)+'" aria-label="Уменьшить">−</button><span>Кол-во: <b>'+x.qty+'</b></span><button type="button" data-action="plus" data-id="'+esc(x.id)+'" aria-label="Увеличить">+</button></div><div class="actions"><button class="delete" type="button" data-action="delete" data-id="'+esc(x.id)+'">Удалить</button></div></div></article>';}).join("");}
+function setMode(next){mode=next;$("expiryMode").hidden=next!=="expiry";$("manufactureMode").hidden=next!=="manufacture";$("modeExpiry").classList.toggle("active",next==="expiry");$("modeManufacture").classList.toggle("active",next==="manufacture");}
+function addItem(){const name=$("productName").value.trim(),barcode=$("barcodeInput").value.trim();const exp=mode==="expiry"?$("expiryDate").value:(calculatedDate()?dateStr(calculatedDate()):"");const qty=Number(mode==="expiry"?$("expiryQty").value:$("manufactureQty").value);if(!name){toast("Введите название товара.","error");$("productName").focus();return;}if(!validDate(exp)){toast("Укажите корректную дату срока годности.","error");return;}if(!Number.isInteger(qty)||qty<1||qty>999999){toast("Количество должно быть от 1 до 999999.","error");return;}items.push({id:id(),name:name.slice(0,150),expDate:exp,qty,barcode:barcode.slice(0,50)});if(barcode)barcodeCache[barcode]=name.slice(0,150);save();render();$("productName").value="";$("barcodeInput").value="";$("barcodeHint").textContent="Отсканируйте штрихкод или введите название вручную.";$("expiryQty").value="1";$("manufactureQty").value="1";toast("Товар добавлен.","success");}
+function changeQty(itemId,delta){const x=items.find(a=>a.id===itemId);if(!x)return;x.qty=Math.max(0,Math.min(999999,x.qty+delta));if(x.qty===0){items=items.filter(a=>a.id!==itemId);toast("Товар удалён: количество стало нулевым.");}save();render();}
+function handleListClick(e){const b=e.target.closest("button[data-action]");if(!b)return;const act=b.dataset.action,which=b.dataset.id;if(act==="plus")changeQty(which,1);else if(act==="minus")changeQty(which,-1);else if(act==="delete"){const x=items.find(a=>a.id===which);if(x&&confirm('Удалить товар "'+x.name+'"?')){items=items.filter(a=>a.id!==which);save();render();toast("Товар удалён.");}}}
+async function lookupBarcode(code){if(barcodeCache[code])return barcodeCache[code];try{const r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json",{headers:{"Accept":"application/json"}});if(!r.ok)throw new Error("HTTP "+r.status);const data=await r.json();if(data.status!==1||!data.product)return"";const p=data.product;const name=p.product_name_ru||p.product_name||p.product_name_en||p.generic_name_ru||p.generic_name||"";const brand=p.brands?String(p.brands).split(",")[0].trim():"";const full=name?(brand&&!name.toLowerCase().includes(brand.toLowerCase())?name+" — "+brand:name):"";if(full){barcodeCache[code]=full.slice(0,150);save();}return full;}catch(e){return"";}}
+async function onBarcode(code){code=String(code||"").trim();if(!code)return;currentBarcode=code;$("barcodeInput").value=code;$("barcodeHint").textContent="Штрихкод: "+code;const known=barcodeCache[code];if(known){$("productName").value=known;toast("Товар найден в локальной базе.","success");return;}$("barcodeHint").textContent="Штрихкод считан. Ищем товар в базе…";const name=await lookupBarcode(code);if(name){$("productName").value=name;$("barcodeHint").textContent="Найдено: "+name;toast("Название найдено в Open Food Facts.","success");}else{$("barcodeHint").textContent="Штрихкод считан. Введите название товара вручную.";$("productName").focus();toast("Название не найдено. Введите его вручную.");}}
+async function stopScanner(){if(scanner&&scannerRunning){try{await scanner.stop();}catch(e){}try{await scanner.clear();}catch(e){}}scannerRunning=false;scannerStarting=false;scanner=null;}
+async function closeScanner(){await stopScanner();$("scannerOverlay").classList.remove("open");}
+async function startScanner(){if(scannerStarting||scannerRunning)return;if(!window.isSecureContext){toast("Камера работает только на HTTPS.","error");return;}if(!window.Html5Qrcode){toast("Модуль сканера не загрузился. Проверьте интернет и обновите страницу.","error");return;}scannerStarting=true;scanHandled=false;$("scannerError").textContent="";$("scannerOverlay").classList.add("open");scanner=new Html5Qrcode("reader");try{await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:260,height:150},aspectRatio:1.5},async decoded=>{if(scanHandled)return;scanHandled=true;if(navigator.vibrate)navigator.vibrate(100);await closeScanner();await onBarcode(decoded);},()=>{});scannerRunning=true;}catch(e){scannerStarting=false;$("scannerError").textContent="Не удалось открыть камеру. Разрешите доступ к камере в браузере.";toast("Камера недоступна или доступ запрещён.","error");}}
+function exportData(){const data={version:2,exportedAt:new Date().toISOString(),items:items,barcodeCache:barcodeCache};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sroki-godnosti-backup-"+dateStr(new Date())+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Резервная копия скачана.","success");}
+function importData(file){const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(String(reader.result));const incoming=Array.isArray(data)?data:data&&Array.isArray(data.items)?data.items:null;if(!incoming)throw new Error("invalid");const clean=incoming.filter(x=>x&&typeof x.name==="string"&&x.name.trim()&&validDate(x.expDate)&&Number.isInteger(Number(x.qty))&&Number(x.qty)>0).map(x=>({id:String(x.id||id()),name:x.name.trim().slice(0,150),expDate:x.expDate,qty:Math.min(999999,Number(x.qty)),barcode:typeof x.barcode==="string"?x.barcode.slice(0,50):""}));if(!confirm("Найдено корректных товаров: "+clean.length+". ОК — объединить с текущими, Отмена — заменить текущий список.")){items=clean;}else{const map=new Map(items.map(x=>[x.id,x]));clean.forEach(x=>map.set(x.id,x));items=Array.from(map.values());}if(data&&data.barcodeCache&&typeof data.barcodeCache==="object"&&!Array.isArray(data.barcodeCache))Object.assign(barcodeCache,data.barcodeCache);save();render();toast("Импорт завершён. Загружено товаров: "+clean.length,"success");}catch(e){toast("Файл не распознан. Выберите JSON-резервную копию приложения.","error");}$("fileInput").value="";};reader.onerror=()=>toast("Не удалось прочитать файл.","error");reader.readAsText(file);}
+function setupManifest(){const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#3567e8"/><path d="M18 15h28v6H18zm3 10h22v25H21z" fill="#fff"/><path d="M26 31h12M26 38h12" stroke="#3567e8" stroke-width="3" stroke-linecap="round"/></svg>';const icon="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);$("appIcon").href=icon;$("appleIcon").href=icon;const manifest={name:"Сроки годности",short_name:"Сроки",start_url:location.href,display:"standalone",background_color:"#0b1120",theme_color:"#101827",icons:[{src:icon,sizes:"any",type:"image/svg+xml",purpose:"any"}]};const url=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"}));$("manifestLink").href=url;}
+function init(){setupManifest();load();render();$("expiryDate").value=dateStr(new Date());$("manufactureDate").value=dateStr(new Date());$("addButton").addEventListener("click",addItem);$("modeExpiry").addEventListener("click",()=>setMode("expiry"));$("modeManufacture").addEventListener("click",()=>setMode("manufacture"));["manufactureDate","termValue","termUnit"].forEach(k=>$(k).addEventListener("input",updatePreview));$("searchInput").addEventListener("input",render);$("productList").addEventListener("click",handleListClick);document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));render();}));$("scanButton").addEventListener("click",startScanner);$("closeScanner").addEventListener("click",closeScanner);$("exportButton").addEventListener("click",exportData);$("importButton").addEventListener("click",()=>$("fileInput").click());$("fileInput").addEventListener("change",e=>{if(e.target.files&&e.target.files[0])importData(e.target.files[0]);});$("barcodeInput").addEventListener("change",async()=>{const c=$("barcodeInput").value.trim();if(c){const n=await lookupBarcode(c);if(n&&!$("productName").value.trim())$("productName").value=n;}});setInterval(render,60000);}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
